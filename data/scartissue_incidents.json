@@ -1,0 +1,526 @@
+[
+ {
+  "id": "INC-001",
+  "date": "2026-01-05",
+  "service": "payment-api",
+  "symptom": "503 errors, database timeouts",
+  "error_log": "TimeoutError: connection pool exhausted (50/50)",
+  "root_cause": "Connection leak after deploy",
+  "attempts": [
+   {
+    "action": "Restarted the service",
+    "result": "failed"
+   },
+   {
+    "action": "Rolled back deploy and closed leaked connections",
+    "result": "worked"
+   }
+  ]
+ },
+ {
+  "id": "INC-002",
+  "date": "2026-01-16",
+  "service": "auth-service",
+  "symptom": "Users logged out randomly",
+  "error_log": "JWTVerifyError: invalid signature",
+  "root_cause": "Signing key differed between pods",
+  "attempts": [
+   {
+    "action": "Cleared user sessions",
+    "result": "failed"
+   },
+   {
+    "action": "Synced the signing key and redeployed",
+    "result": "worked"
+   }
+  ]
+ },
+ {
+  "id": "INC-003",
+  "date": "2026-01-27",
+  "service": "order-service",
+  "symptom": "Duplicate orders",
+  "error_log": "UniqueViolation: orders_pkey",
+  "root_cause": "Client retries without idempotency key",
+  "attempts": [
+   {
+    "action": "Deleted duplicate rows",
+    "result": "failed"
+   },
+   {
+    "action": "Added idempotency keys",
+    "result": "worked"
+   }
+  ]
+ },
+ {
+  "id": "INC-004",
+  "date": "2026-02-07",
+  "service": "search-api",
+  "symptom": "Slow search, high latency",
+  "error_log": "CircuitBreakingException: data too large",
+  "root_cause": "Unbounded aggregation query",
+  "attempts": [
+   {
+    "action": "Added more nodes",
+    "result": "failed"
+   },
+   {
+    "action": "Limited aggregation size",
+    "result": "worked"
+   }
+  ]
+ },
+ {
+  "id": "INC-005",
+  "date": "2026-02-18",
+  "service": "notification-worker",
+  "symptom": "Emails delayed by hours",
+  "error_log": "Queue depth 120000",
+  "root_cause": "One bad message retried forever",
+  "attempts": [
+   {
+    "action": "Scaled up workers",
+    "result": "failed"
+   },
+   {
+    "action": "Moved bad message to a dead-letter queue",
+    "result": "worked"
+   }
+  ]
+ },
+ {
+  "id": "INC-006",
+  "date": "2026-03-01",
+  "service": "image-service",
+  "symptom": "Pods keep restarting",
+  "error_log": "OOMKilled exit code 137",
+  "root_cause": "Large images loaded fully into memory",
+  "attempts": [
+   {
+    "action": "Raised memory limit",
+    "result": "failed"
+   },
+   {
+    "action": "Streamed image processing",
+    "result": "worked"
+   }
+  ]
+ },
+ {
+  "id": "INC-007",
+  "date": "2026-03-12",
+  "service": "checkout-web",
+  "symptom": "Blank page after release",
+  "error_log": "ChunkLoadError: loading chunk 7 failed",
+  "root_cause": "CDN served stale HTML",
+  "attempts": [
+   {
+    "action": "Redeployed the same build",
+    "result": "failed"
+   },
+   {
+    "action": "Purged CDN cache and set no-cache on HTML",
+    "result": "worked"
+   }
+  ]
+ },
+ {
+  "id": "INC-008",
+  "date": "2026-03-23",
+  "service": "inventory-db",
+  "symptom": "Writes hanging",
+  "error_log": "deadlock detected",
+  "root_cause": "Two jobs locked rows in opposite order",
+  "attempts": [
+   {
+    "action": "Increased lock timeout",
+    "result": "failed"
+   },
+   {
+    "action": "Made both jobs lock in the same order",
+    "result": "worked"
+   }
+  ]
+ },
+ {
+  "id": "INC-009",
+  "date": "2026-04-03",
+  "service": "api-gateway",
+  "symptom": "All requests failing TLS",
+  "error_log": "x509: certificate has expired",
+  "root_cause": "Auto-renewal job was disabled",
+  "attempts": [
+   {
+    "action": "Restarted gateway",
+    "result": "failed"
+   },
+   {
+    "action": "Renewed certificate and re-enabled renewal",
+    "result": "worked"
+   }
+  ]
+ },
+ {
+  "id": "INC-010",
+  "date": "2026-04-14",
+  "service": "report-service",
+  "symptom": "Nightly report failed",
+  "error_log": "No space left on device",
+  "root_cause": "Temp files never deleted",
+  "attempts": [
+   {
+    "action": "Deleted old app logs",
+    "result": "failed"
+   },
+   {
+    "action": "Added temp file cleanup and a disk alert",
+    "result": "worked"
+   }
+  ]
+ },
+ {
+  "id": "INC-011",
+  "date": "2026-04-25",
+  "service": "payment-api",
+  "symptom": "Intermittent 502",
+  "error_log": "upstream prematurely closed connection",
+  "root_cause": "App keep-alive shorter than load balancer timeout",
+  "attempts": [
+   {
+    "action": "Added more replicas",
+    "result": "failed"
+   },
+   {
+    "action": "Raised app keep-alive timeout",
+    "result": "worked"
+   }
+  ]
+ },
+ {
+  "id": "INC-012",
+  "date": "2026-05-06",
+  "service": "cache-layer",
+  "symptom": "Database load spiked",
+  "error_log": "Redis OOM command not allowed",
+  "root_cause": "No eviction policy set",
+  "attempts": [
+   {
+    "action": "Flushed the cache",
+    "result": "failed"
+   },
+   {
+    "action": "Set LRU eviction and TTLs",
+    "result": "worked"
+   }
+  ]
+ },
+ {
+  "id": "INC-013",
+  "date": "2026-05-17",
+  "service": "auth-service",
+  "symptom": "Login very slow",
+  "error_log": "bcrypt queue wait 8s",
+  "root_cause": "Hash cost raised too high",
+  "attempts": [
+   {
+    "action": "Added database indexes",
+    "result": "failed"
+   },
+   {
+    "action": "Lowered hash cost to the tested value",
+    "result": "worked"
+   }
+  ]
+ },
+ {
+  "id": "INC-014",
+  "date": "2026-05-28",
+  "service": "order-service",
+  "symptom": "Orders stuck pending",
+  "error_log": "Kafka consumer lag 50000",
+  "root_cause": "Constant consumer group rebalancing",
+  "attempts": [
+   {
+    "action": "Restarted consumers",
+    "result": "failed"
+   },
+   {
+    "action": "Raised max poll interval and reduced batch size",
+    "result": "worked"
+   }
+  ]
+ },
+ {
+  "id": "INC-015",
+  "date": "2026-06-08",
+  "service": "search-api",
+  "symptom": "Missing new products",
+  "error_log": "mapper_parsing_exception",
+  "root_cause": "Field type changed upstream",
+  "attempts": [
+   {
+    "action": "Re-ran the indexing job",
+    "result": "failed"
+   },
+   {
+    "action": "Fixed mapping and reindexed",
+    "result": "worked"
+   }
+  ]
+ },
+ {
+  "id": "INC-016",
+  "date": "2026-06-19",
+  "service": "billing-job",
+  "symptom": "Customers charged twice",
+  "error_log": "Job started on 2 instances",
+  "root_cause": "Cron had no distributed lock",
+  "attempts": [
+   {
+    "action": "Disabled one instance manually",
+    "result": "failed"
+   },
+   {
+    "action": "Added a distributed lock",
+    "result": "worked"
+   }
+  ]
+ },
+ {
+  "id": "INC-017",
+  "date": "2026-06-30",
+  "service": "upload-service",
+  "symptom": "Large uploads fail",
+  "error_log": "413 Request Entity Too Large",
+  "root_cause": "Proxy body size limit",
+  "attempts": [
+   {
+    "action": "Raised app timeout",
+    "result": "failed"
+   },
+   {
+    "action": "Raised proxy body size limit",
+    "result": "worked"
+   }
+  ]
+ },
+ {
+  "id": "INC-018",
+  "date": "2026-07-11",
+  "service": "api-gateway",
+  "symptom": "Valid users blocked",
+  "error_log": "429 Too Many Requests",
+  "root_cause": "Rate limit keyed on load balancer IP",
+  "attempts": [
+   {
+    "action": "Raised the global limit",
+    "result": "failed"
+   },
+   {
+    "action": "Keyed rate limit on real client IP",
+    "result": "worked"
+   }
+  ]
+ },
+ {
+  "id": "INC-019",
+  "date": "2026-07-22",
+  "service": "inventory-service",
+  "symptom": "Stock counts wrong",
+  "error_log": "Negative stock value",
+  "root_cause": "Race condition on update",
+  "attempts": [
+   {
+    "action": "Ran a manual correction script",
+    "result": "failed"
+   },
+   {
+    "action": "Used atomic decrement with a check",
+    "result": "worked"
+   }
+  ]
+ },
+ {
+  "id": "INC-020",
+  "date": "2026-08-02",
+  "service": "notification-worker",
+  "symptom": "SMS not sent",
+  "error_log": "401 Unauthorized from provider",
+  "root_cause": "Rotated secret not reloaded",
+  "attempts": [
+   {
+    "action": "Updated secret and restarted workers",
+    "result": "worked"
+   }
+  ]
+ },
+ {
+  "id": "INC-021",
+  "date": "2026-08-13",
+  "service": "report-service",
+  "symptom": "Dashboard times out",
+  "error_log": "statement timeout after 30s",
+  "root_cause": "Missing index on created_at",
+  "attempts": [
+   {
+    "action": "Raised statement timeout",
+    "result": "failed"
+   },
+   {
+    "action": "Added the index",
+    "result": "worked"
+   }
+  ]
+ },
+ {
+  "id": "INC-022",
+  "date": "2026-08-24",
+  "service": "checkout-web",
+  "symptom": "Payments fail in one browser",
+  "error_log": "CORS policy blocked request",
+  "root_cause": "New domain not in allow list",
+  "attempts": [
+   {
+    "action": "Added domain to CORS allow list",
+    "result": "worked"
+   }
+  ]
+ },
+ {
+  "id": "INC-023",
+  "date": "2026-09-04",
+  "service": "image-service",
+  "symptom": "Thumbnails broken",
+  "error_log": "AccessDenied from storage",
+  "root_cause": "Bucket policy changed",
+  "attempts": [
+   {
+    "action": "Restored the bucket policy",
+    "result": "worked"
+   }
+  ]
+ },
+ {
+  "id": "INC-024",
+  "date": "2026-09-15",
+  "service": "payment-api",
+  "symptom": "Timestamps rejected",
+  "error_log": "Request timestamp out of range",
+  "root_cause": "Server clock drift",
+  "attempts": [
+   {
+    "action": "Retried failed payments",
+    "result": "failed"
+   },
+   {
+    "action": "Fixed time sync",
+    "result": "worked"
+   }
+  ]
+ },
+ {
+  "id": "INC-025",
+  "date": "2026-09-26",
+  "service": "cache-layer",
+  "symptom": "Stale prices shown",
+  "error_log": "No error, price mismatch",
+  "root_cause": "Cache not invalidated on update",
+  "attempts": [
+   {
+    "action": "Restarted the app",
+    "result": "failed"
+   },
+   {
+    "action": "Invalidated cache on price change",
+    "result": "worked"
+   }
+  ]
+ },
+ {
+  "id": "INC-026",
+  "date": "2026-10-07",
+  "service": "auth-service",
+  "symptom": "DNS failures in cluster",
+  "error_log": "getaddrinfo EAI_AGAIN",
+  "root_cause": "DNS pods overloaded",
+  "attempts": [
+   {
+    "action": "Restarted auth pods",
+    "result": "failed"
+   },
+   {
+    "action": "Scaled DNS and enabled node caching",
+    "result": "worked"
+   }
+  ]
+ },
+ {
+  "id": "INC-027",
+  "date": "2026-10-18",
+  "service": "order-service",
+  "symptom": "CPU at 100 percent",
+  "error_log": "Request handler blocked 12s",
+  "root_cause": "Regex backtracking on address field",
+  "attempts": [
+   {
+    "action": "Added more CPU",
+    "result": "failed"
+   },
+   {
+    "action": "Replaced the regex and limited input length",
+    "result": "worked"
+   }
+  ]
+ },
+ {
+  "id": "INC-028",
+  "date": "2026-10-29",
+  "service": "billing-job",
+  "symptom": "Migration broke invoices",
+  "error_log": "column \"tax_id\" does not exist",
+  "root_cause": "Code deployed before migration",
+  "attempts": [
+   {
+    "action": "Ran migration, then redeployed",
+    "result": "worked"
+   }
+  ]
+ },
+ {
+  "id": "INC-029",
+  "date": "2026-11-09",
+  "service": "api-gateway",
+  "symptom": "Latency after traffic spike",
+  "error_log": "Too many open files",
+  "root_cause": "Low file descriptor limit",
+  "attempts": [
+   {
+    "action": "Restarted gateway",
+    "result": "failed"
+   },
+   {
+    "action": "Raised the file descriptor limit",
+    "result": "worked"
+   }
+  ]
+ },
+ {
+  "id": "INC-030",
+  "date": "2026-11-20",
+  "service": "upload-service",
+  "symptom": "Memory grows for days",
+  "error_log": "JavaScript heap out of memory",
+  "root_cause": "Event listeners never removed",
+  "attempts": [
+   {
+    "action": "Scheduled nightly restarts",
+    "result": "failed"
+   },
+   {
+    "action": "Removed listeners after each upload",
+    "result": "worked"
+   }
+  ]
+ }
+]
